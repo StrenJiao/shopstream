@@ -8,6 +8,10 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:8080"
+    },
+    {
+      "key": "orderId",
+      "value": "1"
     }
   ],
   "item": [
@@ -30,8 +34,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/products",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
             }
           }
         },
@@ -41,8 +50,13 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/products",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
             }
           }
         },
@@ -52,8 +66,14 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/products/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products", "1"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
             }
           }
         },
@@ -73,8 +93,14 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/products/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products", "1"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
             }
           }
         }
@@ -99,19 +125,42 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/orders",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "orders"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('orderId', data.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
         },
         {
-          "name": "Get order 1",
+          "name": "Get order (uses saved orderId)",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/orders/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "orders", "1"]
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}"
+              ]
             }
           }
         },
@@ -131,8 +180,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/orders",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "orders"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
             }
           }
         },
@@ -142,8 +196,13 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/orders",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "orders"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
             }
           }
         }
@@ -158,8 +217,13 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/search?q=keyboard",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "search"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search"
+              ],
               "query": [
                 {
                   "key": "q",
@@ -175,8 +239,13 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/search?category=peripherals&minPrice=50&maxPrice=100",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "search"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search"
+              ],
               "query": [
                 {
                   "key": "category",
@@ -215,8 +284,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/carts/alice/items",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "carts", "alice", "items"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carts",
+                "alice",
+                "items"
+              ]
             }
           }
         },
@@ -226,8 +302,14 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/carts/alice",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "carts", "alice"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carts",
+                "alice"
+              ]
             }
           }
         },
@@ -237,8 +319,15 @@
             "method": "POST",
             "url": {
               "raw": "{{baseUrl}}/api/carts/alice/checkout",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "carts", "alice", "checkout"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carts",
+                "alice",
+                "checkout"
+              ]
             }
           }
         },
@@ -248,8 +337,14 @@
             "method": "DELETE",
             "url": {
               "raw": "{{baseUrl}}/api/carts/alice",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "carts", "alice"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "carts",
+                "alice"
+              ]
             }
           }
         }
