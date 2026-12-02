@@ -1,0 +1,15 @@
+**/target
+.m2
+.git
+.github
+.idea
+.vscode
+*.iml
+build.log
+report
+docs
+tools
+notes
+tmp
+__pycache__
+*.pyc

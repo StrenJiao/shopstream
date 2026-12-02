@@ -1,0 +1,26 @@
+# Build output
+target/
+**/target/
+.m2/
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Local validation artefacts (not part of the submission)
+tools/
+*.log
+build.log
+test-*.json
+redis-test.conf
+download_*.py
+generate_dockerfiles.py
+DuplicateOrderEvent.java
+.dsh-office-*/
+.pylibs/
+
+# OS
+.DS_Store
+Thumbs.db
