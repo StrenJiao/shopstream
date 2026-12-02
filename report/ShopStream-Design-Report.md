@@ -15,7 +15,7 @@ Development of Distributed Web Applications
 
 ## Contents
 
-1. Executive summary
+1. Project summary
 2. System architecture
 3. Step 1 - Docker, MySQL and the first two services
 4. Step 2 - Kafka and the asynchronous order lifecycle
@@ -32,13 +32,13 @@ Appendix D - Screenshot and submission checklist
 
 \pagebreak
 
-## 1. Executive summary
+## 1. Project summary
 
-ShopStream is a small e-commerce platform built as a set of Spring Boot microservices. The project was developed in five steps, and each step added one distributed-systems technology to the same running system: Docker, Apache Kafka, Elasticsearch, Redis and Spring Cloud. The final system contains five business services (product, order, cart, search and notification), three infrastructure services (Kafka, Elasticsearch and Redis), one MySQL database per data-owning service, a Eureka discovery server, a Spring Cloud Config server and an API gateway.
+For this project I built ShopStream, a small e-commerce system made of five Spring Boot services. I followed the five steps from the brief and kept adding to the same system: Docker first, then Kafka, Elasticsearch, Redis and finally Spring Cloud. The finished stack has product, order, cart, search and notification services, plus Kafka, Elasticsearch, Redis, one MySQL per data-owning service, Eureka, Config Server and a gateway.
 
-The central design rule is that every service owns its data. product-service is the only writer of products and stock; order-service is the only writer of orders; cart-service owns the Redis cart keys; search-service owns only a derived Elasticsearch index. No service reads another service's database. Synchronous communication uses REST through OpenFeign and service discovery; asynchronous communication uses Kafka events keyed by the aggregate id. The gateway is the only container with a published host port, so clients cannot bypass the routing and request-id layer.
+The rule I kept through all five steps was that each service owns its data. product-service is the only service that writes products and stock; order-service writes orders; cart-service writes the Redis cart keys; search-service only keeps a search index that it rebuilds from Kafka. Services use Feign for synchronous calls and Kafka events for asynchronous work. Only the gateway is published on the host, so every client request goes through it.
 
-The complete environment starts with one command, `docker compose up -d --build`. The implementation is in a Maven multi-module repository, uses Java 21, Spring Boot 4.0.10 and Spring Cloud 2025.1.5, and includes eleven automated tests plus a full Docker Compose end-to-end verification of the order, inventory, search, cart and notification paths. The main engineering decisions are explained in the following sections, including the ones that were not obvious: idempotent stock reservation, the semantics of "clear the cart only if the order is accepted", cache eviction after stock changes, and startup ordering in Docker Compose.
+I start the whole system with `docker compose up -d --build`. The repository is a Maven multi-module project on Java 21, Spring Boot 4.0.10 and Spring Cloud 2025.1.5. It contains eleven unit tests, and I also ran a full Compose smoke test through the gateway. The rest of the report explains the decisions I made, especially the less obvious ones: how I made stock reservation idempotent, how checkout decides when to clear the cart, when the product cache is evicted, and how I ordered the containers at startup.
 
 ## 2. System architecture
 
@@ -379,7 +379,7 @@ The brief says the cart may be cleared only if the order was accepted. Because K
 | still `PENDING` after 8 s | 202 Accepted | kept |
 | order-service unreachable | 503 Service Unavailable | kept |
 
-This is a deliberate compromise. A pure fire-and-forget checkout would either delete the cart too early or never delete it; a fully event-driven cart would need an additional `order-events` consumer and an order-to-user mapping in Redis. The short poll keeps the API understandable for the demo while respecting the literal requirement. The trade-off is documented in the README and in the report.
+I chose this compromise on purpose. A fire-and-forget checkout would either delete the cart too early or never delete it; a fully event-driven cart would need an additional `order-events` consumer and an order-to-user mapping in Redis. The short poll keeps the API understandable for the demo while respecting the literal requirement. I wrote the trade-off down in the README and in the report.
 
 The verification showed both branches: Alice's checkout returned `201` with `cartCleared: true` and the Redis key disappeared; Bob's oversized cart returned `409` with `cartCleared: false` and the cart was still readable.
 
@@ -480,11 +480,11 @@ The header is forwarded to the downstream service and copied to the response, an
 
 ### 8.1 Asynchronous acceptance versus "clear the cart only if accepted"
 
-The requirement is easy to misread. At the HTTP level, order-service accepts the request with `201 PENDING`; at the business level, the order is accepted only after stock is reserved. Clearing the cart at the first moment would lose the customer's items on a rejection. The solution is the short poll described in Section 6.2: 201/409/202/503 map to clear/keep/keep/keep. The cost is an eight-second worst case, but the common path completes in well under a second.
+At first I read this requirement too simply. At the HTTP level, order-service accepts the request with `201 PENDING`; at the business level, the order is accepted only after stock is reserved. Clearing the cart at the first moment would lose the customer's items on a rejection. I used the short poll described in Section 6.2: 201/409/202/503 map to clear/keep/keep/keep. The cost is an eight-second worst case, but the normal path finishes in about a second.
 
 ### 8.2 Duplicate Kafka events
 
-Kafka is at-least-once. Two layers protect the system:
+Kafka can deliver the same message more than once, so I added two protections:
 
 - product-service's `processed_orders` ledger, written in the same transaction as the stock decrement;
 - order-service's status guard, which ignores inventory events for an order that is no longer `PENDING`.
@@ -528,7 +528,7 @@ Spring Boot 4 modularised auto-configuration. The first build succeeded with a p
 | search-service | `ProductDocumentMappingTest` (1) | explicit text/keyword/double/integer mapping |
 | cart-service | `CartTest` (3) | add/increment/remove, zero removes, 24-hour TTL |
 
-The product tests use Mockito with the subclass mock maker configured in `src/test/resources/mockito-extensions`. The build completes with `BUILD SUCCESS`.
+I used Mockito for the product tests and configured the subclass mock maker in `src/test/resources/mockito-extensions`. The build completes with `BUILD SUCCESS`.
 
 ### 9.2 Full Docker Compose run
 
@@ -565,9 +565,9 @@ Raw outputs are in `docs/evidence/`; Appendix D lists the exact screenshots to c
 
 ## 10. Conclusion
 
-ShopStream meets the five project steps with a coherent design rather than five disconnected demos. Docker gives each service its own process and database; Kafka makes order confirmation asynchronous and decouples product stock from the HTTP request; Elasticsearch provides a read model that is rebuilt from events; Redis stores carts and caches product reads; Spring Cloud removes hard-coded addresses and centralises configuration.
+I built ShopStream as one system rather than five separate demos. Docker gave every service its own process and database; Kafka moved stock checking out of the HTTP request; Elasticsearch gave me a search view rebuilt from events; Redis handled carts and product reads; Spring Cloud removed the hard-coded addresses.
 
-The most important lessons were not about individual annotations. They were about failure modes: duplicate events, stale caches, services that register before they are ready, and the difference between an HTTP `201` and a business acceptance. The implementation addresses each one explicitly, documents the trade-offs, and keeps the whole system startable with one command.
+Most of my time went into the failure cases rather than the happy path: duplicate Kafka events, a stale product cache, a service that registered before it was ready, and the difference between `201 PENDING` and a confirmed order. I fixed each one in the code and wrote down why. If I continued the project, I would add a transactional outbox, distributed tracing and more failure-injection tests, but the current version covers all five project steps and runs with one command.
 
 ## Appendix A - API reference
 
