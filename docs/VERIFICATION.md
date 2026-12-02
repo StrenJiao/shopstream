@@ -10,8 +10,9 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Expected: `api-gateway` is the only service with a published port (`0.0.0.0:8080->8080`),
-and the application services are `healthy`. MySQL, Kafka, Redis and Elasticsearch are
+Expected: `api-gateway` is the only service with a published port (`0.0.0.0:8080->8080`).
+All application services report `healthy` except `product-service-2`, which is the second
+instance of the same image and is simply `Up`; MySQL, Kafka, Redis and Elasticsearch are
 internal only.
 
 ```powershell
@@ -66,7 +67,7 @@ Expected: `name`/`description` = `text`, `category` = `keyword`, `price` = `doub
 ## 6. Redis
 
 ```powershell
-docker compose exec redis redis-cli -a shopstream-redis TTL carts:smoke
+docker compose exec redis redis-cli -a shopstream-redis TTL carts:smoke-bad
 docker compose exec redis redis-cli -a shopstream-redis KEYS "products::*"
 ```
 
@@ -94,7 +95,7 @@ Capture these from the running Compose environment (see Appendix D of the report
 6. Oversized order `REJECTED` response with unchanged stock.
 7. Kafka `--describe` output showing 3 partitions.
 8. Elasticsearch `_mapping` and a search response.
-9. Redis `TTL carts:smoke` and the product cache key.
+9. Redis `TTL carts:smoke-bad` and the product cache key.
 10. notification-service log with the e-mail lines.
 11. Gateway response headers containing `X-Request-Id` and the matching gateway log.
 

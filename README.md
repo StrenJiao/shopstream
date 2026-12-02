@@ -10,6 +10,8 @@ docker compose up -d --build
 
 The public API is then available only through the gateway at **http://localhost:8080**.
 
+**Verified:** the complete Compose stack was started on 2 December 2026. All 14 containers started, 13 reported `healthy` and the second product-service instance was `Up`; `scripts/smoke-test.ps1` finished with `SMOKE TEST PASSED`. Raw command outputs are in [`docs/evidence/`](docs/evidence/).
+
 ---
 
 ## 1. Architecture

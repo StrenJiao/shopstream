@@ -63,8 +63,11 @@ Assert-Equal $still.stock 8 "rejected order did not change stock"
 
 Start-Sleep -Seconds 2
 $search = Invoke-RestMethod -Method Get -Uri "$BaseUrl/api/search?q=Smoke%20Test%20Keyboard"
-Assert-Equal ($search.content | Where-Object { $_.id -eq "$productId" }).Count 1 `
-    "search finds the new product"
+$hits = @($search.content | Where-Object { [string]$_.id -eq [string]$productId })
+Assert-Equal $hits.Count 1 "search finds the new product"
+
+Invoke-RestMethod -Method Delete -Uri "$BaseUrl/api/carts/smoke" | Out-Null
+Invoke-RestMethod -Method Delete -Uri "$BaseUrl/api/carts/smoke-bad" | Out-Null
 
 $cartItem = @{ productId = $productId; quantity = 2 } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri "$BaseUrl/api/carts/smoke/items" `

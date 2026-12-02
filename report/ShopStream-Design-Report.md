@@ -38,7 +38,7 @@ ShopStream is a small e-commerce platform built as a set of Spring Boot microser
 
 The central design rule is that every service owns its data. product-service is the only writer of products and stock; order-service is the only writer of orders; cart-service owns the Redis cart keys; search-service owns only a derived Elasticsearch index. No service reads another service's database. Synchronous communication uses REST through OpenFeign and service discovery; asynchronous communication uses Kafka events keyed by the aggregate id. The gateway is the only container with a published host port, so clients cannot bypass the routing and request-id layer.
 
-The complete environment starts with one command, `docker compose up -d --build`. The implementation is in a Maven multi-module repository, uses Java 21, Spring Boot 4.0.10 and Spring Cloud 2025.1.5, and includes eleven automated tests plus a local end-to-end verification of the order, inventory, search, cart and notification paths. The main engineering decisions are explained in the following sections, including the ones that were not obvious: idempotent stock reservation, the semantics of "clear the cart only if the order is accepted", cache eviction after stock changes, and startup ordering in Docker Compose.
+The complete environment starts with one command, `docker compose up -d --build`. The implementation is in a Maven multi-module repository, uses Java 21, Spring Boot 4.0.10 and Spring Cloud 2025.1.5, and includes eleven automated tests plus a full Docker Compose end-to-end verification of the order, inventory, search, cart and notification paths. The main engineering decisions are explained in the following sections, including the ones that were not obvious: idempotent stock reservation, the semantics of "clear the cart only if the order is accepted", cache eviction after stock changes, and startup ordering in Docker Compose.
 
 ## 2. System architecture
 
@@ -530,38 +530,38 @@ Spring Boot 4 modularised auto-configuration. The first build succeeded with a p
 
 The product tests use Mockito with the subclass mock maker configured in `src/test/resources/mockito-extensions`. The build completes with `BUILD SUCCESS`.
 
-### 9.2 Local end-to-end run
+### 9.2 Full Docker Compose run
 
-The same service code was started against local standalone Kafka 4.0, Redis, Elasticsearch 9.1, Eureka, Config Server and the gateway. The two JPA services used H2 in MySQL compatibility mode because the development machine had no Docker engine; the Compose stack uses MySQL 8.4 with the same JPA mappings and configuration keys. The following results were observed:
+The final verification used the real `docker compose up -d --build` stack: MySQL 8.4, Kafka 4.0 KRaft, Elasticsearch 9.1, Redis 8, Eureka, Config Server, two product-service instances and the other services. All 14 containers started; 13 reported `healthy`, and `product-service-2` was `Up` (no separate health check). The gateway was reachable on `http://localhost:8080` and every application registered with Eureka.
+
+`scripts/smoke-test.ps1` then created a product, confirmed an order, checked the stock change, rejected an oversized order, searched the product, checked a confirmed cart checkout and a rejected checkout that kept the cart. It finished with `SMOKE TEST PASSED`.
 
 | Check | Observed result |
 |---|---|
-| Build | `BUILD SUCCESS`, eleven tests, nine jars |
-| Gateway route before registration | `503 Service Unavailable`, `X-Request-Id` present |
-| Gateway route after registration | `200 OK`, product JSON, `X-Request-Id` present |
+| Compose stack | 14 containers; 13 healthy, second product instance `Up` |
+| Kafka topics | `order-events`, `inventory-events`, `product-events`: 3 partitions each, replication factor 1 |
+| Eureka | two `PRODUCT-SERVICE` instances, both `UP`; `ORDER-SERVICE` registered |
+| Gateway health | `UP` |
 | Create product | `201 Created`, stock 10 |
-| Create order (2 x product 1) | `201 PENDING`, then `CONFIRMED` after Kafka |
+| Create order (2 x product) | `201 PENDING`, then `CONFIRMED` after Kafka |
 | Stock after confirmation | 8 |
 | Oversized order (999) | `REJECTED`, reason "Not enough stock ... available 8", stock unchanged at 8 |
-| Duplicate `OrderPlaced` | `already processed as RESERVED - replay ignored`, stock unchanged at 8 |
-| Search index | `products` green, mapping text/keyword/double/integer, document count 1 |
+| Search index | `products` green; explicit mapping; document returned |
 | Search text/category/range | each returned the seeded product |
 | Cart checkout confirmed | `201`, `cartCleared: true`, Redis key deleted |
 | Cart checkout rejected | `409`, `cartCleared: false`, cart still readable |
-| Redis cache | `products::1` TTL about 600 s, `PUT` evicted it |
+| Redis cart TTL | about 86 000 seconds remaining (24-hour TTL) |
 | Notification | `email: order ... was confirmed/rejected - notification sent` |
-| Eureka | `PRODUCT-SERVICE` instance `UP` |
+| Gateway header | `X-Request-Id` present in the response and in the gateway log |
+| Kafka idempotency | replay test on the running stack: `already processed as RESERVED - replay ignored`, stock unchanged |
 
-These results are evidence that the business logic, event contracts and configuration are wired correctly. They do not replace the required screenshots of the Compose environment; Appendix D lists the exact screenshots to take for the report and the e-mail.
+Raw outputs are in `docs/evidence/`; Appendix D lists the exact screenshots to capture.
 
 ### 9.3 What the tests do not cover
 
-- the Docker image build itself (Maven image, Alpine JRE, Compose health checks);
-- MySQL-specific SQL and collation behaviour;
-- a real Postman UI run (the same HTTP requests were executed with `curl`);
-- Visual confirmation of the Eureka dashboard and the Kafka console consumer.
-
-These are intentionally left to the final Docker/Postman verification because they require the complete Compose environment. The README includes the commands for each one.
+- a real Postman UI run (the same HTTP requests were executed through the gateway);
+- failure injection while the stack is running (Kafka broker loss, MySQL restart, Redis eviction under load);
+- long-running soak/performance tests.
 
 ## 10. Conclusion
 
