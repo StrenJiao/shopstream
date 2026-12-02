@@ -1,16 +1,16 @@
 # Design report
 
-The submitted report is `ShopStream-Design-Report.pdf` (17 pages). The editable source is
+The submitted report is `ShopStream-Design-Report.pdf` (19 pages). The editable source is
 `ShopStream-Design-Report.docx`; the Markdown source and diagram scripts are kept in this
 folder so the report can be regenerated.
 
 The cover is filled for **Jiao Zichen (Neptun: VR0PCL)** and
 `https://github.com/StrenJiao/shopstream`.
 
-Before submitting:
-
-1. Insert the screenshots listed in Appendix D into the DOCX.
-2. Export the DOCX to PDF again and replace the PDF.
+Four real screenshots from the Compose run are already inserted: Eureka, `docker compose ps`
+and Kafka topics, Elasticsearch and Redis, and notification/gateway output. The only
+remaining screenshot is the Postman API response. After adding it, export the DOCX to PDF
+again and replace the PDF.
 
 To rebuild the DOCX and PDF from the Markdown source:
 

@@ -409,6 +409,10 @@ The cache was verified in Redis: after a read, `products::1` existed with a TTL 
 
 The registry was inspected through `/eureka/apps/PRODUCT-SERVICE`. During development a subtle problem appeared: `eureka.client.healthcheck.enabled=true` made the instance register as `DOWN` before all health contributors were ready, and Eureka kept that status. Removing the custom health-check handler and relying on the normal heartbeat made the instance `UP`. This is recorded in Section 8 because it is a realistic Spring Cloud pitfall.
 
+![Figure 3 - Eureka dashboard with two product-service instances](screenshots/eureka.png)
+
+*Figure 3. The Eureka dashboard from the running Compose stack. PRODUCT-SERVICE has two UP instances; the other services are registered once.*
+
 ### 7.2 Central configuration
 
 `config-server` runs with the `native` profile and serves the `config-repo/` folder. The files are:
@@ -555,7 +559,19 @@ I then ran `scripts/smoke-test.ps1`. It created a product, confirmed an order, c
 | Gateway header | `X-Request-Id` present in the response and in the gateway log |
 | Kafka idempotency | replay test on the running stack: `already processed as RESERVED - replay ignored`, stock unchanged |
 
-Raw outputs are in `docs/evidence/`; Appendix D lists the exact screenshots to capture.
+![Figure 4 - Docker Compose containers and Kafka topics](screenshots/compose-kafka.png)
+
+*Figure 4. `docker compose ps` and the three Kafka topics. Only api-gateway publishes 8080; each project topic has three partitions.*
+
+![Figure 5 - Elasticsearch mapping and Redis TTL](screenshots/es-redis.png)
+
+*Figure 5. Elasticsearch mapping from the running stack and the remaining TTL of a rejected cart in Redis.*
+
+![Figure 6 - Notification e-mails and gateway request id](screenshots/notifications-gateway.png)
+
+*Figure 6. notification-service logs for confirmed and rejected orders, followed by a gateway response containing `X-Request-Id`.*
+
+Raw outputs are in `docs/evidence/`; Appendix D lists the remaining screenshots to capture.
 
 ### 9.3 What the tests do not cover
 
