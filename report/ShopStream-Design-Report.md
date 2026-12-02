@@ -6,10 +6,10 @@
 Faculty of Mechanical Engineering and Informatics
 Development of Distributed Web Applications
 
-**Author:** [Your name] (Neptun: [your code])
+**Author:** Jiao Zichen (Neptun: VR0PCL)
 **Lecturer:** Fadi Atallah
 **Submission:** 4 December 2026
-**Repository:** https://github.com/[your-username]/shopstream
+**Repository:** https://github.com/StrenJiao/shopstream
 
 \pagebreak
 

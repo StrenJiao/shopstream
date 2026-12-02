@@ -4,12 +4,13 @@ The submitted report is `ShopStream-Design-Report.pdf` (17 pages). The editable 
 `ShopStream-Design-Report.docx`; the Markdown source and diagram scripts are kept in this
 folder so the report can be regenerated.
 
+The cover is filled for **Jiao Zichen (Neptun: VR0PCL)** and
+`https://github.com/StrenJiao/shopstream`.
+
 Before submitting:
 
-1. Replace `[Your name]`, `[your code]` and `[your-username]` on the cover of the DOCX
-   (search for the brackets in Word).
-2. Run the Docker Compose environment and insert the screenshots listed in Appendix D.
-3. Export the DOCX to PDF again and replace the PDF.
+1. Insert the screenshots listed in Appendix D into the DOCX.
+2. Export the DOCX to PDF again and replace the PDF.
 
 To rebuild the DOCX and PDF from the Markdown source:
 

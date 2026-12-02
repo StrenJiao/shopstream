@@ -195,10 +195,10 @@ def cover(doc):
     table.alignment = WD_TABLE_ALIGNMENT.LEFT
     table.autofit = False
     settings = [
-        ("Author", "[Your name]  (Neptun: [your code])"),
+        ("Author", "Jiao Zichen  (Neptun: VR0PCL)"),
         ("Lecturer", "Fadi Atallah"),
         ("Submission", "4 December 2026"),
-        ("Repository", "https://github.com/[your-username]/shopstream"),
+        ("Repository", "https://github.com/StrenJiao/shopstream"),
     ]
     for row, (label, value) in zip(table.rows, settings):
         row.cells[0].width = Cm(3.2)
@@ -501,7 +501,7 @@ def build():
     # document properties
     doc.core_properties.title = "ShopStream - Design Report"
     doc.core_properties.subject = "Distributed e-commerce semester project"
-    doc.core_properties.author = "[Your name]"
+    doc.core_properties.author = "Jiao Zichen"
     doc.core_properties.keywords = "Docker, Kafka, Elasticsearch, Redis, Spring Cloud"
 
     doc.save(OUT)
