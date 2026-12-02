@@ -1,4 +1,4 @@
-# Build from the repository root:
+﻿# Build from the repository root:
 #   docker build -f api-gateway/Dockerfile -t shopstream/api-gateway:1.0.0 .
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
