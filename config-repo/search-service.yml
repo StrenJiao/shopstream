@@ -1,0 +1,8 @@
+server:
+  port: 8083
+
+spring:
+  elasticsearch:
+    uris: http://elasticsearch:9200
+    connection-timeout: 5s
+    socket-timeout: 10s
