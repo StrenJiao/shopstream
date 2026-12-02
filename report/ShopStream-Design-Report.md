@@ -22,9 +22,9 @@ Development of Distributed Web Applications
 5. Step 3 - Elasticsearch and the product read model
 6. Step 4 - Redis carts and product caching
 7. Step 5 - Spring Cloud discovery, configuration, Feign and gateway
-8. Design challenges and solutions
-9. Verification
-10. Conclusion
+8. Problems I ran into and how I fixed them
+9. Testing and results
+10. What I learned
 Appendix A - API reference
 Appendix B - Event examples
 Appendix C - Fifteen-minute demo plan
@@ -476,7 +476,7 @@ return chain.filter(exchange.mutate().request(mutated).build())
 
 The header is forwarded to the downstream service and copied to the response, and the gateway logs the method, path, status and duration. A `curl -i` through the gateway shows the header; the gateway log shows the same value. This is the mechanism used to follow one checkout across the service logs.
 
-## 8. Design challenges and solutions
+## 8. Problems I ran into and how I fixed them
 
 ### 8.1 Asynchronous acceptance versus "clear the cart only if accepted"
 
@@ -515,7 +515,7 @@ Inside a container, `localhost` is the container itself. The configuration there
 
 Spring Boot 4 modularised auto-configuration. The first build succeeded with a plain `spring-kafka` dependency but the runtime had no `KafkaTemplate`, because the Kafka auto-configuration is in `spring-boot-kafka`. Switching the four Kafka-enabled services to `spring-boot-starter-kafka` fixed the bean wiring. Similarly, Spring Cloud Gateway 5 moved its route properties under `spring.cloud.gateway.server.webflux`; the old prefix starts the gateway but loads no routes. Both problems were caught by running the services, not only by compiling.
 
-## 9. Verification
+## 9. Testing and results
 
 ### 9.1 Automated tests
 
@@ -532,9 +532,9 @@ I used Mockito for the product tests and configured the subclass mock maker in `
 
 ### 9.2 Full Docker Compose run
 
-The final verification used the real `docker compose up -d --build` stack: MySQL 8.4, Kafka 4.0 KRaft, Elasticsearch 9.1, Redis 8, Eureka, Config Server, two product-service instances and the other services. All 14 containers started; 13 reported `healthy`, and `product-service-2` was `Up` (no separate health check). The gateway was reachable on `http://localhost:8080` and every application registered with Eureka.
+I started the real `docker compose up -d --build` stack: MySQL 8.4, Kafka 4.0 KRaft, Elasticsearch 9.1, Redis 8, Eureka, Config Server, two product-service instances and the other services. All 14 containers started; 13 reported `healthy`, and `product-service-2` was `Up` (no separate health check). The gateway answered on `http://localhost:8080` and every application registered with Eureka.
 
-`scripts/smoke-test.ps1` then created a product, confirmed an order, checked the stock change, rejected an oversized order, searched the product, checked a confirmed cart checkout and a rejected checkout that kept the cart. It finished with `SMOKE TEST PASSED`.
+I then ran `scripts/smoke-test.ps1`. It created a product, confirmed an order, checked the stock change, rejected an oversized order, searched the product, checked a confirmed cart checkout and a rejected checkout that kept the cart. It finished with `SMOKE TEST PASSED`.
 
 | Check | Observed result |
 |---|---|
@@ -563,7 +563,7 @@ Raw outputs are in `docs/evidence/`; Appendix D lists the exact screenshots to c
 - failure injection while the stack is running (Kafka broker loss, MySQL restart, Redis eviction under load);
 - long-running soak/performance tests.
 
-## 10. Conclusion
+## 10. What I learned
 
 I built ShopStream as one system rather than five separate demos. Docker gave every service its own process and database; Kafka moved stock checking out of the HTTP request; Elasticsearch gave me a search view rebuilt from events; Redis handled carts and product reads; Spring Cloud removed the hard-coded addresses.
 
