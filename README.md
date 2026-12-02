@@ -125,6 +125,10 @@ curl http://localhost:8080/api/products
 
 An empty list `[]` means the gateway, Eureka, config-server and product-service are working.
 
+For a full automated API check (order confirmation, rejection, search, cart and checkout)
+run `./scripts/smoke-test.ps1`; the command-by-command runbook is in
+[`docs/VERIFICATION.md`](docs/VERIFICATION.md).
+
 To stop:
 
 ```bash
