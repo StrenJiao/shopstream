@@ -571,11 +571,14 @@ I then ran `scripts/smoke-test.ps1`. It created a product, confirmed an order, c
 
 *Figure 6. notification-service logs for confirmed and rejected orders, followed by a gateway response containing `X-Request-Id`.*
 
-Raw outputs are in `docs/evidence/`; Appendix D lists the remaining screenshots to capture.
+![Figure 7 - Postman confirmed order response](screenshots/postman-order-confirmed.png)
+
+*Figure 7. `GET /api/orders/{{orderId}}` in Postman after Kafka processing returns `200 OK` and status `CONFIRMED`.*
+
+Raw outputs are in `docs/evidence/`; the report screenshots are now complete.
 
 ### 9.3 What the tests do not cover
 
-- a real Postman UI run (the same HTTP requests were executed through the gateway);
 - failure injection while the stack is running (Kafka broker loss, MySQL restart, Redis eviction under load);
 - long-running soak/performance tests.
 

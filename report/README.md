@@ -7,10 +7,9 @@ folder so the report can be regenerated.
 The cover is filled for **Jiao Zichen (Neptun: VR0PCL)** and
 `https://github.com/StrenJiao/shopstream`.
 
-Four real screenshots from the Compose run are already inserted: Eureka, `docker compose ps`
-and Kafka topics, Elasticsearch and Redis, and notification/gateway output. The only
-remaining screenshot is the Postman API response. After adding it, export the DOCX to PDF
-again and replace the PDF.
+Five real screenshots from the Compose run are already inserted: Eureka, `docker compose ps`
+and Kafka topics, Elasticsearch and Redis, notification/gateway output, and the Postman
+confirmed-order response.
 
 To rebuild the DOCX and PDF from the Markdown source:
 
